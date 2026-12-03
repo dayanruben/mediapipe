@@ -32,7 +32,7 @@ opencv-contrib-python==5.0.0.93
     # via -r mediapipe/opensource_only/requirements.txt
 packaging==26.3
     # via matplotlib
-pillow==12.3.0
+pillow==13.0.0
     # via matplotlib
 pycparser==3.0
     # via cffi
