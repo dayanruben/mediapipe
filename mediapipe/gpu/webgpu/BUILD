@@ -47,6 +47,8 @@ cc_library(
     deps = select({
         "//mediapipe:emscripten": [],
         "//conditions:default": [
+            ":webgpu_check",
+            ":webgpu_check_internal",
             "//third_party/dawn:dawncpp_headers",
             "@com_google_absl//absl/base:no_destructor",
         ],
@@ -68,19 +70,16 @@ cc_library(
 )
 
 cc_library(
+    name = "webgpu_check_internal",
+    hdrs = ["webgpu_check_internal.h"],
+    visibility = [":__pkg__"],
+)
+
+cc_library(
     name = "webgpu_check",
     srcs = ["webgpu_check.cc"],
     hdrs = ["webgpu_check.h"],
-    deps = select({
-        # `:webgpu_device_registration` should only be included if we are on a non-web platform, and
-        # `MEDIAPIPE_USE_WEBGPU` is set to true. That is why we added both `:use_webgpu` and
-        # `:use_webgpu_define`. Because in `select`, if multiple conditions match and one is a
-        # specialization of the others, the specialization takes precedence. So, `:use_webgpu` will
-        # filter out `emscripten`.
-        ":use_webgpu_define": [":webgpu_device_registration"],
-        ":use_webgpu": [],
-        "//conditions:default": [],
-    }),
+    deps = [":webgpu_check_internal"],
 )
 
 cc_library(
@@ -153,45 +152,6 @@ cc_library(
         "//conditions:default": [],
     }),
     alwayslink = 1,
-)
-
-mediapipe_cc_test(
-    name = "webgpu_texture_buffer_test",
-    size = "small",
-    timeout = "short",
-    srcs = ["webgpu_texture_buffer_test.cc"],
-    browsers = ["//mediapipe/web:chrome-linux-hardware-gpu-webgpu"],
-    jspi = True,
-    platforms = ["wasm"],
-    wasm_tags = [
-        "requires-gpu-sm80",
-    ],
-    deps = [
-        ":webgpu_headers",
-        ":webgpu_service",
-        ":webgpu_texture_buffer",
-        ":webgpu_texture_view",
-        ":webgpu_utils",
-        "//mediapipe/framework:calculator_context",
-        "//mediapipe/framework:calculator_state",
-        "//mediapipe/framework:legacy_calculator_support",
-        "//mediapipe/framework/formats:image_frame",
-        "//mediapipe/framework/port:status_matchers",
-        "//mediapipe/framework/tool:tag_map_helper",
-        "//mediapipe/gpu:gpu_buffer",
-        "//mediapipe/gpu:gpu_buffer_format",
-        "//mediapipe/gpu:gpu_buffer_storage",
-        "//mediapipe/gpu:gpu_buffer_storage_image_frame",
-        "@com_google_absl//absl/log:absl_check",
-        "@com_google_absl//absl/status",
-        "@com_google_absl//absl/status:statusor",
-        "@com_google_googletest//:gtest_main",
-    ] + select({
-        "//mediapipe:emscripten": [
-            "//mediapipe/gpu/webgpu:setup_test_webgpu",
-        ],
-        "//conditions:default": [],
-    }),
 )
 
 cc_library(

@@ -478,6 +478,9 @@ cc_library_with_tflite(
     local_defines = select({
         ":force_cpu_inference": ["MEDIAPIPE_FORCE_CPU_INFERENCE=1"],
         "//conditions:default": ["MEDIAPIPE_FORCE_CPU_INFERENCE=0"],
+    }) + select({
+        "//mediapipe/tasks:build_for_3p": ["BUILD_FOR_3P"],
+        "//conditions:default": [],
     }),
     tflite_deps = [
         ":inference_runner",
@@ -778,7 +781,6 @@ cc_library(
         "//mediapipe/gpu:MPPMetalHelper",
         "//mediapipe/gpu:MPPMetalUtil",
         "//mediapipe/gpu:gpu_buffer",
-        "//mediapipe/objc:mediapipe_framework_ios",
         "//mediapipe/util/tflite:config",
         "@com_google_absl//absl/log:absl_log",
         "@com_google_absl//absl/memory",
@@ -862,6 +864,12 @@ cc_library(
         ],
         "//conditions:default": [],
     }),
+    local_defines = select({
+        "//conditions:default": [],
+    }) + select({
+        "//mediapipe/tasks:build_for_3p": ["BUILD_FOR_3P"],
+        "//conditions:default": [],
+    }),
     deps = [
         ":inference_calculator_cc_proto",
         ":inference_calculator_interface",
@@ -911,10 +919,14 @@ cc_library(
         "@litert//litert/cc:litert_tensor_buffer_requirements",
         "@litert//litert/cc:litert_tensor_buffer_types",
         "@litert//litert/cc/options:litert_cpu_options",
-        "@litert//litert/cc/options:litert_google_tensor_options",
         "@litert//litert/cc/options:litert_gpu_options",
         "@litert//litert/cc/options:litert_qualcomm_options",
     ] + select({
+        "//mediapipe/tasks:build_for_3p": [],
+        "//conditions:default": [
+            "@litert//litert/cc/options:litert_google_tensor_options",
+        ],
+    }) + select({
         "//mediapipe:android": [
             "//mediapipe/framework/formats:shared_fd",
             "//mediapipe/framework/formats:tensor_fd_finished_func",
@@ -925,7 +937,6 @@ cc_library(
         ":platform_apple_with_gpu": [
             "//mediapipe/gpu:MPPMetalHelper",
             "@litert//tflite/delegates/gpu/common:shape",
-            "@litert//tflite/delegates/gpu/metal:buffer_convert",
             "@litert//tflite/delegates/gpu/metal:metal_device",
         ],
         "//mediapipe/gpu/webgpu:use_webgpu": [
@@ -1388,7 +1399,6 @@ cc_library(
         ":platform_apple_with_gpu": [
             "//mediapipe/gpu:MPPMetalHelper",
             "//mediapipe/gpu:MPPMetalUtil",
-            "//mediapipe/objc:mediapipe_framework_ios",
         ],
         # This setting is needed to allow bazel to build all targets on Mac with GPU disabled
         ":platform_apple_without_gpu": [],

@@ -203,7 +203,6 @@ cc_library(
     hdrs = ["numbers.h"],
     visibility = ["//mediapipe/framework/port:__pkg__"],
     deps = [
-        "//mediapipe/framework/port:integral_types",
         "@com_google_absl//absl/strings",
     ],
 )
@@ -258,6 +257,8 @@ cc_library(
     ],
     deps = [
         ":registration_token",
+        "//mediapipe/framework:port",
+        "//mediapipe/framework/tool:type_util",
         "@com_google_absl//absl/base:core_headers",
         "@com_google_absl//absl/base:no_destructor",
         "@com_google_absl//absl/container:flat_hash_map",
@@ -388,6 +389,15 @@ cc_test(
     deps = [
         ":mathutil",
         "//mediapipe/framework/port:benchmark",
+        "//mediapipe/framework/port:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "numbers_test",
+    srcs = ["numbers_test.cc"],
+    deps = [
+        ":numbers",
         "//mediapipe/framework/port:gtest_main",
     ],
 )
