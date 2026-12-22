@@ -915,6 +915,7 @@ cc_test(
         "//mediapipe/framework/port:gtest_main",
         "//mediapipe/framework/port:parse_text_proto",
         "@com_google_absl//absl/status",
+        "@com_google_absl//absl/status:statusor",
         "@com_google_absl//absl/strings",
     ],
 )
@@ -1024,7 +1025,6 @@ cc_library(
         "//mediapipe/util:resource_util",
         "@com_google_absl//absl/status",
         "@litert//tflite:framework",
-        "@litert//tflite/kernels:builtin_ops",
     ] + select({
         ":apple_or_disable_gpu": [],
         "//conditions:default": [

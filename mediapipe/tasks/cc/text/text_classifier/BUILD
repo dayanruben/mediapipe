@@ -50,13 +50,6 @@ cc_library(
     name = "text_classifier_graph",
     srcs = ["text_classifier_graph.cc"],
     deps = [
-        "@com_google_absl//absl/status",
-        "@com_google_absl//absl/status:status_macros",
-        "@com_google_absl//absl/status:statusor",
-        # Registers InferenceCalculatorLiteRt (non-Web, for TextClassifier) and
-        # InferenceCalculatorCpu (temporary fallback for LanguageDetector custom
-        # ops until migrated to ABI-stable TfLiteOperator).
-        "//mediapipe/calculators/tensor:inference_calculator_cpu",  # buildcleaner: keep
         "//mediapipe/framework:calculator_cc_proto",
         "//mediapipe/framework:calculator_framework",
         "//mediapipe/framework/api2:builder",
@@ -69,6 +62,9 @@ cc_library(
         "//mediapipe/tasks/cc/core:model_resources",
         "//mediapipe/tasks/cc/core:model_task_graph",
         "//mediapipe/tasks/cc/text/text_classifier/proto:text_classifier_graph_options_cc_proto",
+        "@com_google_absl//absl/status",
+        "@com_google_absl//absl/status:status_macros",
+        "@com_google_absl//absl/status:statusor",
     ] + select({
         "@platforms//os:emscripten": [],
         "//conditions:default": [
@@ -119,10 +115,8 @@ cc_library(
         "@com_google_absl//absl/status:statusor",
         "@com_google_absl//absl/strings",
         "@com_google_absl//absl/strings:str_format",
+        "@litert//litert/tflite_support/op_resolver:tflite_opaque_c_api",
         "@litert//tflite:mutable_op_resolver",
-        "@litert//tflite:string_util",
         "@litert//tflite:type_to_tflitetype",
-        "@litert//tflite/c:common",
-        "@litert//tflite/kernels:kernel_util",
     ],
 )

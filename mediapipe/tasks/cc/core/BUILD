@@ -95,8 +95,23 @@ cc_library_with_tflite(
     name = "mediapipe_builtin_op_resolver",
     srcs = ["mediapipe_builtin_op_resolver.cc"],
     hdrs = ["mediapipe_builtin_op_resolver.h"],
-    tflite_deps = [
-        "@litert//tflite/kernels:builtin_ops",
+    defines = select({
+        "@litert//litert:litert_runtime_link_mode_dynamic": [
+            "LITERT_DYNAMIC_RUNTIME",
+        ],
+        "@litert//litert:litert_runtime_link_mode_none": [
+            "LITERT_DYNAMIC_RUNTIME",
+        ],
+        "//conditions:default": [],
+    }),
+    tflite_deps_selects = [
+        {
+            "@litert//litert:litert_runtime_link_mode_dynamic": [],
+            "@litert//litert:litert_runtime_link_mode_none": [],
+            "//conditions:default": [
+                "@litert//tflite/kernels:builtin_ops",
+            ],
+        },
     ],
     deps = [
         "//mediapipe/tasks/cc/text/custom_ops/ragged:ragged_tensor_to_tensor_tflite",
@@ -110,7 +125,15 @@ cc_library_with_tflite(
         "//mediapipe/util/tflite/operations:transform_landmarks",
         "//mediapipe/util/tflite/operations:transform_tensor_bilinear",
         "//mediapipe/util/tflite/operations:transpose_conv_bias",
-    ],
+    ] + select({
+        "@litert//litert:litert_runtime_link_mode_dynamic": [
+            "@litert//tflite:mutable_op_resolver",
+        ],
+        "@litert//litert:litert_runtime_link_mode_none": [
+            "@litert//tflite:mutable_op_resolver",
+        ],
+        "//conditions:default": [],
+    }),
 )
 
 cc_library_with_tflite(
@@ -151,10 +174,27 @@ cc_library_with_tflite(
     name = "model_resources",
     srcs = ["model_resources.cc"],
     hdrs = ["model_resources.h"],
+    defines = select({
+        "@litert//litert:litert_runtime_link_mode_dynamic": [
+            "LITERT_DYNAMIC_RUNTIME",
+        ],
+        "@litert//litert:litert_runtime_link_mode_none": [
+            "LITERT_DYNAMIC_RUNTIME",
+        ],
+        "//conditions:default": [],
+    }),
     tflite_deps = [
         "@litert//tflite:framework_stable",
-        "@litert//tflite/kernels:builtin_ops",
         "@litert//tflite/tools:verifier",
+    ],
+    tflite_deps_selects = [
+        {
+            "@litert//litert:litert_runtime_link_mode_dynamic": [],
+            "@litert//litert:litert_runtime_link_mode_none": [],
+            "//conditions:default": [
+                "@litert//tflite/kernels:builtin_ops",
+            ],
+        },
     ],
     deps = [
         ":external_file_handler",
@@ -172,7 +212,15 @@ cc_library_with_tflite(
         "@com_google_absl//absl/strings",
         "@litert//tflite/core/api:error_reporter",
         "@litert//tflite/core/api:op_resolver",
-    ],
+    ] + select({
+        "@litert//litert:litert_runtime_link_mode_dynamic": [
+            "@litert//tflite:mutable_op_resolver",
+        ],
+        "@litert//litert:litert_runtime_link_mode_none": [
+            "@litert//tflite:mutable_op_resolver",
+        ],
+        "//conditions:default": [],
+    }),
 )
 
 cc_test_with_tflite(
@@ -210,7 +258,6 @@ cc_library_with_tflite(
     hdrs = ["model_resources_cache.h"],
     tflite_deps = [
         ":model_resources",
-        "@litert//tflite/kernels:builtin_ops",
     ],
     deps = [
         ":model_asset_bundle_resources",
@@ -461,6 +508,28 @@ cc_library(
     deps = [
         "@com_google_absl//absl/status:statusor",
     ],
+)
+
+# Provides InferenceCalculatorLiteRt (on non-Web platforms) plus (in
+# default/static builds) the legacy InferenceCalculator implementations for
+# 1P/Web callers that do not pass LiteRT acceleration. Under
+# `--define=litert_runtime_link_mode=dynamic` (decoupled Android Maven builds),
+# omits legacy TFLite Gl/Cpu/Xnnpack calculators to avoid linking duplicate
+# runtimes. On Emscripten/Web, omits InferenceCalculatorLiteRt (b/555336074) so
+# WASM bundles do not pull in alwayslink LiteRT code.
+cc_library(
+    name = "tasks_inference_calculator",
+    deps = select({
+        "@platforms//os:emscripten": [],
+        "//conditions:default": [
+            "//mediapipe/calculators/tensor:inference_calculator_litert",
+        ],
+    }) + select({
+        "//conditions:default": [
+            "//mediapipe/calculators/tensor:inference_calculator",
+        ],
+    }),
+    alwayslink = 1,
 )
 
 cc_test(
